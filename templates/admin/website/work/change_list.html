@@ -1,0 +1,206 @@
+﻿{% extends "admin/change_list.html" %}
+{% load i18n static %}
+
+{% block content %}
+<style>
+    .portfolio-admin-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .portfolio-admin-header h2 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .header-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .btn-add-work {
+        background: linear-gradient(135deg, #e65c00, #f9a825);
+        color: #fff !important;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        box-shadow: 0 3px 10px rgba(230,92,0,0.3);
+    }
+    .btn-add-work:hover { transform: translateY(-2px); color: #fff !important; }
+    .btn-filter-pill {
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none !important;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #4a5568;
+        transition: all 0.18s;
+    }
+    .btn-filter-pill:hover, .btn-filter-pill.active {
+        background: #2a69c0;
+        color: #fff !important;
+        border-color: #2a69c0;
+    }
+    .work-portfolio-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+    .wp-card {
+        background: #fff;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #edf2f7;
+        box-shadow: 0 2px 12px rgba(0,26,90,0.06);
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        display: flex;
+        flex-direction: column;
+    }
+    .wp-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,74,221,0.14);
+    }
+    .wp-card-img-wrap {
+        width: 100%; height: 160px;
+        overflow: hidden; position: relative;
+        background: linear-gradient(135deg, #e8f0fe, #c7d7fa);
+    }
+    .wp-card-img-wrap img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+    .wp-card:hover .wp-card-img-wrap img { transform: scale(1.06); }
+    .wp-card-img-placeholder {
+        width: 100%; height: 100%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2.5rem; color: #a0b4d6;
+    }
+    .wp-card-body {
+        padding: 14px 16px 16px;
+        flex: 1; display: flex; flex-direction: column; gap: 6px;
+    }
+    .wp-cat-badge {
+        display: inline-block;
+        font-size: 0.65rem; font-weight: 800;
+        letter-spacing: 0.7px; text-transform: uppercase;
+        padding: 3px 9px; border-radius: 20px; align-self: flex-start;
+        background: #e8f0fe; color: #1a73e8; border: 1px solid #cce0ff;
+    }
+    .wp-cat-badge.cat-web_app   { background:#e6f4ea; color:#137333; border-color:#ceead6; }
+    .wp-cat-badge.cat-mobile    { background:#fef7e0; color:#b06000; border-color:#fde293; }
+    .wp-cat-badge.cat-branding  { background:#f3e8fd; color:#7b1fa2; border-color:#e1bee7; }
+    .wp-cat-badge.cat-marketing { background:#fce8e6; color:#b31412; border-color:#f5c6c5; }
+    .wp-cat-badge.cat-video     { background:#e8f5e9; color:#2e7d32; border-color:#c8e6c9; }
+    .wp-cat-badge.cat-other     { background:#f5f5f5; color:#616161; border-color:#e0e0e0; }
+    .wp-card-title {
+        font-size: 0.92rem; font-weight: 700;
+        color: #2d3748; margin: 0; line-height: 1.35;
+    }
+    .wp-card-client {
+        font-size: 0.76rem; color: #718096;
+        display: flex; align-items: center; gap: 4px;
+    }
+    .wp-card-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .wp-card-actions a {
+        font-size: 0.73rem; padding: 4px 10px;
+        border-radius: 6px; text-decoration: none !important;
+        display: inline-flex; align-items: center; gap: 4px;
+        font-weight: 600; transition: all 0.18s;
+    }
+    .wpa-edit   { background:#edf2f7; color:#4a5568; border:1px solid #e2e8f0; }
+    .wpa-edit:hover  { background:#2a69c0; color:#fff !important; border-color:#2a69c0; }
+    .wpa-visit  { background:#e8f0fe; color:#1a73e8; border:1px solid #cce0ff; }
+    .wpa-visit:hover { background:#1a73e8; color:#fff !important; border-color:#1a73e8; }
+    .wpa-delete { background:#fff5f5; color:#e53e3e; border:1px solid #fed7d7; }
+    .wpa-delete:hover { background:#e53e3e; color:#fff !important; border-color:#e53e3e; }
+    .work-empty { grid-column:1/-1; text-align:center; padding:4rem 2rem; color:#718096; }
+    .work-empty i { font-size:3rem; color:#cbd5e0; display:block; margin-bottom:12px; }
+    @media (max-width:1200px) { .work-portfolio-grid { grid-template-columns: repeat(3,1fr); } }
+    @media (max-width:900px)  { .work-portfolio-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width:576px)  { .work-portfolio-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div id="content-main">
+    <div class="portfolio-admin-header">
+        <h2>
+            <i class="fas fa-briefcase" style="color:#e65c00;"></i>
+            Our Work / Portfolio
+            <span style="font-size:0.85rem;font-weight:500;color:#718096;margin-left:4px;">({{ cl.queryset.count }} projects)</span>
+        </h2>
+        <div class="header-actions">
+            <a href="?" class="btn-filter-pill {% if not request.GET.category %}active{% endif %}">All</a>
+            <a href="?category=website"  class="btn-filter-pill {% if request.GET.category == 'website' %}active{% endif %}">Website</a>
+            <a href="?category=web_app"  class="btn-filter-pill {% if request.GET.category == 'web_app' %}active{% endif %}">Web App</a>
+            <a href="?category=mobile"   class="btn-filter-pill {% if request.GET.category == 'mobile' %}active{% endif %}">Mobile</a>
+            <a href="?category=branding" class="btn-filter-pill {% if request.GET.category == 'branding' %}active{% endif %}">Branding</a>
+            <a href="?category=marketing" class="btn-filter-pill {% if request.GET.category == 'marketing' %}active{% endif %}">Marketing</a>
+            <a href="?category=video"    class="btn-filter-pill {% if request.GET.category == 'video' %}active{% endif %}">Video</a>
+            <a href="{% url 'admin:website_work_add' %}" class="btn-add-work">
+                <i class="fas fa-plus"></i> Add New Work
+            </a>
+        </div>
+    </div>
+
+    <div class="work-portfolio-grid">
+        {% for work in cl.queryset %}
+        <div class="wp-card">
+            <div class="wp-card-img-wrap">
+                {% if work.image %}
+                    <img src="{{ work.image }}" alt="{{ work.title }}">
+                {% else %}
+                    <div class="wp-card-img-placeholder">
+                        <i class="fas fa-image"></i>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="wp-card-body">
+                <span class="wp-cat-badge cat-{{ work.category }}">{{ work.get_category_display }}</span>
+                <p class="wp-card-title">{{ work.title }}</p>
+                {% if work.client %}
+                <p class="wp-card-client"><i class="fas fa-building"></i> {{ work.client }}</p>
+                {% endif %}
+                <div class="wp-card-actions">
+                    {% if work.link %}
+                    <a href="{{ work.link }}" target="_blank" class="wpa-visit">
+                        <i class="fas fa-external-link-alt"></i> Visit
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'admin:website_work_change' work.pk %}" class="wpa-edit">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{% url 'admin:website_work_delete' work.pk %}" class="wpa-delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="work-empty">
+            <i class="fas fa-briefcase"></i>
+            <p>No portfolio projects yet.</p>
+            <a href="{% url 'admin:website_work_add' %}" class="btn-add-work">
+                <i class="fas fa-plus"></i> Add Your First Project
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

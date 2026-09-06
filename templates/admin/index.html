@@ -1,0 +1,756 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static jazzmin %}
+{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block content_title %} {% trans 'Dashboard' %} {% endblock %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+        <li class="breadcrumb-item">{% trans 'Dashboard' %}</li>
+    </ol>
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .stat-card {
+        border-radius: 12px;
+        padding: 20px 24px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        text-decoration: none;
+        display: block;
+        margin-bottom: 20px;
+    }
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        color: #fff;
+        text-decoration: none;
+    }
+    .stat-card .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+    .stat-card .stat-label {
+        font-size: 0.95rem;
+        opacity: 0.92;
+        margin-bottom: 0;
+        font-weight: 500;
+    }
+    .stat-card .stat-icon {
+        position: absolute;
+        right: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 3.2rem;
+        opacity: 0.22;
+    }
+    .stat-card .stat-footer {
+        font-size: 0.78rem;
+        opacity: 0.85;
+        margin-top: 8px;
+    }
+    .bg-gradient-blue    { background: linear-gradient(135deg, #1e3c72, #2a69c0); }
+    .bg-gradient-green   { background: linear-gradient(135deg, #134e5e, #71b280); }
+    .bg-gradient-orange  { background: linear-gradient(135deg, #e65c00, #F9D423); }
+    .bg-gradient-purple  { background: linear-gradient(135deg, #6a11cb, #9b59b6); }
+    .bg-gradient-red     { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+    .bg-gradient-teal    { background: linear-gradient(135deg, #0f9b8e, #15b89a); }
+    .bg-gradient-pink    { background: linear-gradient(135deg, #c94b8b, #e91e63); }
+
+    /* Action bar */
+    .quick-actions-bar {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        margin-bottom: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .quick-actions-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .quick-actions-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .btn-action-pill {
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+    }
+    .btn-action-pill:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .pill-blue   { background: #e8f0fe; color: #1a73e8; border: 1px solid #cce0ff; }
+    .pill-blue:hover { background: #1a73e8; color: #fff; }
+    .pill-green  { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+    .pill-green:hover { background: #137333; color: #fff; }
+    .pill-orange { background: #fef7e0; color: #b06000; border: 1px solid #fde293; }
+    .pill-orange:hover { background: #b06000; color: #fff; }
+    .pill-purple { background: #f3e8fd; color: #7b1fa2; border: 1px solid #e1bee7; }
+    .pill-purple:hover { background: #7b1fa2; color: #fff; }
+    .pill-web    { background: #202124; color: #fff; border: 1px solid #202124; }
+    .pill-web:hover { background: #000; color: #fff; }
+
+    /* Panels */
+    .dashboard-panel {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        margin-bottom: 24px;
+        overflow: hidden;
+        border: 1px solid #edf2f7;
+    }
+    .panel-header {
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #edf2f7;
+        background: #fafbfc;
+    }
+    .panel-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .panel-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .panel-actions a {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #4a5568;
+        text-decoration: none;
+    }
+    .panel-actions a:hover {
+        color: #2a69c0;
+        text-decoration: underline;
+    }
+    .panel-actions .btn-panel-add {
+        background: #2a69c0;
+        color: #fff !important;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        text-decoration: none !important;
+        transition: background 0.2s;
+    }
+    .panel-actions .btn-panel-add:hover {
+        background: #1e3c72;
+    }
+
+    /* Tables */
+    .dash-table {
+        width: 100%;
+        margin-bottom: 0;
+    }
+    .dash-table thead th {
+        background: #f8fafc;
+        border-bottom: 1px solid #edf2f7;
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #718096;
+        padding: 10px 16px;
+        font-weight: 600;
+    }
+    .dash-table tbody td {
+        padding: 11px 16px;
+        vertical-align: middle;
+        font-size: 0.88rem;
+        border-top: 1px solid #f1f5f9;
+        color: #2d3748;
+    }
+    .dash-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    .item-title-link {
+        font-weight: 600;
+        color: #2a69c0;
+        text-decoration: none;
+    }
+    .item-title-link:hover {
+        text-decoration: underline;
+    }
+    .btn-edit-sm {
+        padding: 2px 8px;
+        font-size: 0.75rem;
+        border-radius: 4px;
+        background: #edf2f7;
+        color: #4a5568;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.2s;
+    }
+    .btn-edit-sm:hover {
+        background: #2a69c0;
+        color: #fff;
+    }
+
+    .badge-unread   { background: #e74c3c; color: #fff; border-radius: 20px; padding: 3px 9px; font-size: 0.73rem; font-weight: 600; }
+    .badge-read     { background: #27ae60; color: #fff; border-radius: 20px; padding: 3px 9px; font-size: 0.73rem; font-weight: 600; }
+    .badge-published{ background: #2196F3; color: #fff; border-radius: 20px; padding: 3px 9px; font-size: 0.73rem; font-weight: 600; }
+    .badge-draft    { background: #9E9E9E; color: #fff; border-radius: 20px; padding: 3px 9px; font-size: 0.73rem; font-weight: 600; }
+    .badge-tag      { background: #edf2f7; color: #4a5568; border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; font-weight: 500; }
+
+    /* ── Work / Portfolio Cards ── */
+    .work-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        padding: 16px;
+    }
+    .work-card {
+        background: #fff;
+        border-radius: 10px;
+        border: 1px solid #edf2f7;
+        overflow: hidden;
+        transition: box-shadow 0.2s, transform 0.2s;
+        display: flex;
+        flex-direction: column;
+    }
+    .work-card:hover {
+        box-shadow: 0 6px 20px rgba(0,74,221,0.12);
+        transform: translateY(-2px);
+    }
+    .work-card-img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+        display: block;
+    }
+    .work-card-img-placeholder {
+        width: 100%;
+        height: 140px;
+        background: linear-gradient(135deg, #e8f0fe, #c7d7fa);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2a69c0;
+        font-size: 2rem;
+    }
+    .work-card-body {
+        padding: 12px 14px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .work-cat-badge {
+        display: inline-block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        padding: 3px 9px;
+        border-radius: 20px;
+        background: #e8f0fe;
+        color: #1a73e8;
+        border: 1px solid #cce0ff;
+        align-self: flex-start;
+    }
+    .work-cat-badge.cat-web_app   { background:#e6f4ea; color:#137333; border-color:#ceead6; }
+    .work-cat-badge.cat-mobile    { background:#fef7e0; color:#b06000; border-color:#fde293; }
+    .work-cat-badge.cat-branding  { background:#f3e8fd; color:#7b1fa2; border-color:#e1bee7; }
+    .work-cat-badge.cat-marketing { background:#fce8e6; color:#b31412; border-color:#f5c6c5; }
+    .work-cat-badge.cat-video     { background:#e8f5e9; color:#2e7d32; border-color:#c8e6c9; }
+    .work-cat-badge.cat-other     { background:#f5f5f5; color:#616161; border-color:#e0e0e0; }
+    .work-card-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+        line-height: 1.3;
+    }
+    .work-card-client {
+        font-size: 0.78rem;
+        color: #718096;
+    }
+    .work-card-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+    }
+    .work-card-actions a {
+        font-size: 0.73rem;
+        padding: 3px 9px;
+        border-radius: 5px;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.18s;
+        font-weight: 600;
+    }
+    .wc-btn-edit { background:#edf2f7; color:#4a5568; border:1px solid #e2e8f0; }
+    .wc-btn-edit:hover { background:#2a69c0; color:#fff; border-color:#2a69c0; }
+    .wc-btn-visit { background:#e8f0fe; color:#1a73e8; border:1px solid #cce0ff; }
+    .wc-btn-visit:hover { background:#1a73e8; color:#fff; border-color:#1a73e8; }
+    .work-empty-state {
+        padding: 2rem;
+        text-align: center;
+        color: #718096;
+        font-size: 0.9rem;
+    }
+
+    /* Admin Dashboard Mobile, Tablet & Desktop Responsive Styles */
+    @media (max-width: 991px) {
+        .stat-card {
+            padding: 16px 18px;
+            margin-bottom: 14px;
+        }
+        .stat-card .stat-number {
+            font-size: 2rem;
+        }
+        .quick-actions-bar {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .quick-actions-btns {
+            width: 100%;
+        }
+        .work-cards-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .stat-card {
+            padding: 14px 16px;
+        }
+        .stat-card .stat-number {
+            font-size: 1.75rem;
+        }
+        .stat-card .stat-label {
+            font-size: 0.85rem;
+        }
+        .stat-card .stat-icon {
+            font-size: 2.2rem;
+            right: 12px;
+        }
+        .quick-actions-bar {
+            padding: 12px 14px;
+        }
+        .btn-action-pill {
+            font-size: 0.78rem;
+            padding: 5px 11px;
+        }
+        .panel-header {
+            padding: 12px 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .dash-table thead th, .dash-table tbody td {
+            padding: 8px 10px;
+            font-size: 0.82rem;
+        }
+        .work-cards-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- STATS ROW -->
+<div class="row mb-1">
+    <div class="col-xl-3 col-md-6 col-sm-6">
+        <a href="{% url 'admin:website_service_changelist' %}" class="stat-card bg-gradient-blue">
+            <div class="stat-number">{{ services_count }}</div>
+            <div class="stat-label">Services</div>
+            <div class="stat-footer"><i class="fas fa-cogs"></i> Manage Services &rarr;</div>
+            <div class="stat-icon"><i class="fas fa-cogs"></i></div>
+        </a>
+    </div>
+    <div class="col-xl-3 col-md-6 col-sm-6">
+        <a href="{% url 'admin:website_product_changelist' %}" class="stat-card bg-gradient-green">
+            <div class="stat-number">{{ products_count }}</div>
+            <div class="stat-label">Products</div>
+            <div class="stat-footer"><i class="fas fa-box"></i> Manage Products &rarr;</div>
+            <div class="stat-icon"><i class="fas fa-box"></i></div>
+        </a>
+    </div>
+    <div class="col-xl-3 col-md-6 col-sm-6">
+        <a href="{% url 'admin:website_work_changelist' %}" class="stat-card bg-gradient-orange">
+            <div class="stat-number">{{ works_count }}</div>
+            <div class="stat-label">Our Work / Portfolio</div>
+            <div class="stat-footer"><i class="fas fa-briefcase"></i> Manage Portfolio &rarr;</div>
+            <div class="stat-icon"><i class="fas fa-briefcase"></i></div>
+        </a>
+    </div>
+    <div class="col-xl-3 col-md-6 col-sm-6">
+        <a href="{% url 'admin:website_teammember_changelist' %}" class="stat-card bg-gradient-purple">
+            <div class="stat-number">{{ team_count }}</div>
+            <div class="stat-label">Team Members</div>
+            <div class="stat-footer"><i class="fas fa-users"></i> Manage Team &rarr;</div>
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+        </a>
+    </div>
+</div>
+
+<div class="row mb-2">
+    <div class="col-12">
+        <a href="{% url 'admin:website_contactmessage_changelist' %}" class="stat-card bg-gradient-red" style="margin-bottom:14px; padding:16px 20px;">
+            <div class="stat-number" style="font-size:2rem;">{{ unread_messages_count }}</div>
+            <div class="stat-label">Unread Messages ({{ total_messages_count }} Total)</div>
+            <div class="stat-footer"><i class="fas fa-envelope"></i> Open Messages &rarr;</div>
+            <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+        </a>
+    </div>
+</div>
+
+<!-- QUICK ACTIONS BAR -->
+<div class="quick-actions-bar">
+    <div class="quick-actions-title">
+        <i class="fas fa-bolt text-warning"></i> Quick Actions:
+    </div>
+    <div class="quick-actions-btns">
+        <a href="{% url 'admin:website_service_add' %}" class="btn-action-pill pill-blue">
+            <i class="fas fa-plus"></i> Add Service
+        </a>
+        <a href="{% url 'admin:website_product_add' %}" class="btn-action-pill pill-green">
+            <i class="fas fa-plus"></i> Add Product
+        </a>
+        <a href="{% url 'admin:website_work_add' %}" class="btn-action-pill pill-orange">
+            <i class="fas fa-plus"></i> Add Work
+        </a>
+        <a href="{% url 'admin:website_teammember_add' %}" class="btn-action-pill pill-purple">
+            <i class="fas fa-plus"></i> Add Team Member
+        </a>
+        <a href="{% url 'index' %}" target="_blank" class="btn-action-pill pill-web">
+            <i class="fas fa-external-link-alt"></i> View Live Website
+        </a>
+    </div>
+</div>
+
+<!-- CORE MANAGEMENT: SERVICES & PRODUCTS -->
+<div class="row">
+    <!-- SERVICES PANEL -->
+    <div class="col-lg-6">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h5 class="panel-title">
+                    <i class="fas fa-cogs text-primary"></i> Services ({{ services_count }})
+                </h5>
+                <div class="panel-actions">
+                    <a href="{% url 'admin:website_service_changelist' %}">View All</a>
+                    <a href="{% url 'admin:website_service_add' %}" class="btn-panel-add">
+                        <i class="fas fa-plus"></i> Add
+                    </a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="dash-table table">
+                    <thead>
+                        <tr>
+                            <th>Service Name</th>
+                            <th>Order</th>
+                            <th>Icon</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for svc in recent_services %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'admin:website_service_change' svc.pk %}" class="item-title-link">
+                                    {{ svc.title }}
+                                </a>
+                            </td>
+                            <td><span class="badge-tag">#{{ svc.order }}</span></td>
+                            <td>
+                                {% if svc.icon %}
+                                    <i class="{{ svc.icon }} text-muted mr-1"></i> <small class="text-muted">{{ svc.icon }}</small>
+                                {% else %}
+                                    <small class="text-muted">—</small>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <a href="{{ svc.get_detail_url }}" target="_blank" class="btn-edit-sm mr-1" title="View details page on website">
+                                    <i class="fas fa-external-link-alt"></i> View
+                                </a>
+                                <a href="{% url 'admin:website_service_change' svc.pk %}" class="btn-edit-sm">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                No services found. <a href="{% url 'admin:website_service_add' %}">Add your first service</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCTS PANEL -->
+    <div class="col-lg-6">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h5 class="panel-title">
+                    <i class="fas fa-box text-success"></i> Products ({{ products_count }})
+                </h5>
+                <div class="panel-actions">
+                    <a href="{% url 'admin:website_product_changelist' %}">View All</a>
+                    <a href="{% url 'admin:website_product_add' %}" class="btn-panel-add" style="background:#137333;">
+                        <i class="fas fa-plus"></i> Add
+                    </a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="dash-table table">
+                    <thead>
+                        <tr>
+                            <th>Product Title</th>
+                            <th>Target Link</th>
+                            <th>Date Added</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prod in recent_products %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'admin:website_product_change' prod.pk %}" class="item-title-link">
+                                    {{ prod.title }}
+                                </a>
+                            </td>
+                            <td>
+                                {% if prod.link %}
+                                    <small class="text-muted" title="{{ prod.link }}">{{ prod.link|truncatechars:25 }}</small>
+                                {% else %}
+                                    <small class="text-muted">—</small>
+                                {% endif %}
+                            </td>
+                            <td><small class="text-muted">{{ prod.created_at|date:"M d, Y" }}</small></td>
+                            <td class="text-right">
+                                <a href="{% url 'admin:website_product_change' prod.pk %}" class="btn-edit-sm">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                No products found. <a href="{% url 'admin:website_product_add' %}">Add your first product</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CORE MANAGEMENT: OUR WORK & TEAM MEMBERS -->
+<div class="row">
+    <!-- OUR WORK / PORTFOLIO PANEL (full-width card grid) -->
+    <div class="col-12">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h5 class="panel-title">
+                    <i class="fas fa-briefcase text-warning"></i> Our Work / Portfolio ({{ works_count }})
+                </h5>
+                <div class="panel-actions">
+                    <a href="{% url 'admin:website_work_changelist' %}">View All</a>
+                    <a href="{% url 'admin:website_work_add' %}" class="btn-panel-add" style="background:#e65c00;">
+                        <i class="fas fa-plus"></i> Add
+                    </a>
+                </div>
+            </div>
+            {% if recent_works %}
+            <div class="work-cards-grid">
+                {% for work in recent_works %}
+                <div class="work-card">
+                    {% if work.image %}
+                        <img src="{{ work.image }}" alt="{{ work.title }}" class="work-card-img">
+                    {% else %}
+                        <div class="work-card-img-placeholder">
+                            <i class="fas fa-image"></i>
+                        </div>
+                    {% endif %}
+                    <div class="work-card-body">
+                        <span class="work-cat-badge cat-{{ work.category }}">{{ work.get_category_display }}</span>
+                        <p class="work-card-title">{{ work.title }}</p>
+                        {% if work.client %}
+                            <p class="work-card-client"><i class="fas fa-building" style="margin-right:4px;"></i>{{ work.client }}</p>
+                        {% endif %}
+                        <div class="work-card-actions">
+                            {% if work.link %}
+                                <a href="{{ work.link }}" target="_blank" class="wc-btn-visit">
+                                    <i class="fas fa-external-link-alt"></i> Visit Site
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'admin:website_work_change' work.pk %}" class="wc-btn-edit">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="work-empty-state">
+                <i class="fas fa-briefcase" style="font-size:2rem;color:#cbd5e0;display:block;margin-bottom:8px;"></i>
+                No portfolio projects yet. <a href="{% url 'admin:website_work_add' %}" style="color:#2a69c0;font-weight:600;">Add your first project &rarr;</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- TEAM MEMBERS PANEL -->
+<div class="row">
+    <div class="col-12">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h5 class="panel-title">
+                    <i class="fas fa-users" style="color:#7b1fa2;"></i> Team Members ({{ team_count }})
+                </h5>
+                <div class="panel-actions">
+                    <a href="{% url 'admin:website_teammember_changelist' %}">View All</a>
+                    <a href="{% url 'admin:website_teammember_add' %}" class="btn-panel-add" style="background:#7b1fa2;">
+                        <i class="fas fa-plus"></i> Add
+                    </a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="dash-table table">
+                    <thead>
+                        <tr>
+                            <th>Member Name</th>
+                            <th>Position / Role</th>
+                            <th>Email</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tm in recent_team %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'admin:website_teammember_change' tm.pk %}" class="item-title-link">
+                                    {{ tm.name }}
+                                </a>
+                            </td>
+                            <td><span class="badge-tag">{{ tm.position }}</span></td>
+                            <td>
+                                {% if tm.email %}
+                                    <small class="text-muted">{{ tm.email }}</small>
+                                {% else %}
+                                    <small class="text-muted">—</small>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <a href="{% url 'admin:website_teammember_change' tm.pk %}" class="btn-edit-sm">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                No team members found. <a href="{% url 'admin:website_teammember_add' %}">Add your first team member</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- COMMUNICATION: CONTACT MESSAGES -->
+<div class="row">
+    <!-- RECENT MESSAGES -->
+    <div class="col-12">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h5 class="panel-title">
+                    <i class="fas fa-envelope text-danger"></i> Recent Contact Inquiries
+                </h5>
+                <div class="panel-actions">
+                    <a href="{% url 'admin:website_contactmessage_changelist' %}">View All Messages</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="dash-table table">
+                    <thead>
+                        <tr>
+                            <th>Sender</th>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for msg in recent_messages %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'admin:website_contactmessage_change' msg.pk %}" class="item-title-link">
+                                    {{ msg.name }}
+                                </a><br>
+                                <small class="text-muted">{{ msg.email }}</small>
+                            </td>
+                            <td>{{ msg.subject|truncatechars:35 }}</td>
+                            <td><small class="text-muted">{{ msg.created_at|date:"M d, Y" }}</small></td>
+                            <td>
+                                {% if msg.read %}
+                                    <span class="badge-read">Read</span>
+                                {% else %}
+                                    <span class="badge-unread">Unread</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No contact messages received yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

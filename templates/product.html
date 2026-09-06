@@ -1,0 +1,689 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our Products &mdash; NeoVertex Solutions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <style>
+        /* Hide detail sections &rdquo; content is pulled into modal */
+        .product-detail-section { display: none; }
+
+        /* ======= MODAL OVERLAY ======= */
+        .modal {
+            position: fixed;
+            z-index: 2000;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 40px 16px;
+        }
+        .modal-content {
+            background: #fff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+            overflow: hidden;
+            animation: modalFadeIn 0.35s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0,0,0,0.07);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: background 0.3s;
+        }
+        .modal-close-btn:hover { background: var(--primary); color: #fff; }
+
+        /* ======= PRODUCT HERO INSIDE MODAL ======= */
+        .pd-hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 320px;
+        }
+        .pd-hero-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .pd-hero-info {
+            padding: 3rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.2rem;
+        }
+        .pd-tag-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .pd-title {
+            font-family: var(--font-heading);
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+        .pd-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+        .pd-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .pd-tag {
+            background: rgba(0,74,221,0.08);
+            color: var(--primary);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .pd-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .pd-btn-primary {
+            background: var(--primary);
+            color: #fff;
+            padding: 0.7rem 1.6rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: opacity 0.3s;
+        }
+        .pd-btn-primary:hover { opacity: 0.85; }
+        .pd-btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 0.65rem 1.5rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .pd-btn-outline:hover { background: var(--primary); color: #fff; }
+
+        /* ======= FEATURES GRID ======= */
+        .pd-features {
+            padding: 2.5rem;
+            background: #faf9f7;
+            border-top: 1px solid rgba(0,0,0,0.07);
+        }
+        .pd-features-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .pd-features-title {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        .pd-features-sub {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.8rem;
+        }
+        .pd-features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .pd-feature-item {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.07);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+        }
+        .pd-feature-icon {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            background: rgba(0,74,221,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .pd-feature-icon svg {
+            width: 11px;
+            height: 11px;
+            stroke: var(--primary);
+        }
+
+        @media (max-width: 700px) {
+            .pd-hero { grid-template-columns: 1fr; }
+            .pd-hero-img { max-height: 220px; }
+            .pd-hero-info { padding: 1.8rem 1.5rem; }
+            .pd-features { padding: 1.8rem 1.5rem; }
+            .pd-features-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+            .pd-feature-item { padding: 0.85rem 0.9rem; font-size: 0.82rem; gap: 0.5rem; }
+            .pd-title { font-size: 1.5rem; }
+            .pd-actions { flex-direction: column; }
+            .pd-actions a { text-align: center; }
+        }
+        @media (max-width: 420px) {
+            .pd-features-grid { grid-template-columns: 1fr; }
+            .pd-feature-item { padding: 0.85rem 1rem; font-size: 0.88rem; }
+            .modal { padding: 0; align-items: flex-end; }
+            .modal-content { border-radius: 20px 20px 0 0; max-height: 92vh; overflow-y: auto; }
+        }
+    </style>
+    <meta name="description" content="Comprehensive management solutions for labs, dental clinics, restaurants, and schools.">
+</head>
+<body>
+    <!-- Navigation (reuse same navbar) -->
+    <header class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'index' %}" class="nav-logo">
+                <div class="logo-wrapper"><img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img"/></div>
+                <span class="logo-text">NeoVertex <span class="logo-accent">Solutions</span></span>
+            </a>
+            <nav class="nav-menu">
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'about' %}" class="nav-link">About</a>
+                <a href="{% url 'services' %}" class="nav-link">Services</a>
+                <a href="{% url 'product' %}" class="nav-link active">Products</a>
+                <a href="{% url 'our-work' %}" class="nav-link">Our Work</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-nav">Get in Touch</a>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+        <nav class="mobile-nav-links">
+            <a href="{% url 'index' %}" class="mobile-link">Home</a>
+            <a href="{% url 'about' %}" class="mobile-link">About</a>
+            <a href="{% url 'services' %}" class="mobile-link">Services</a>
+            <a href="{% url 'product' %}" class="mobile-link active">Products</a>
+            <a href="{% url 'our-work' %}" class="mobile-link">Our Work</a>
+            <a href="{% url 'contact' %}" class="btn btn-primary mobile-cta">Get in Touch</a>
+        </nav>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section" style="padding-top:120px;">
+        <div class="hero-container">
+            <div class="hero-grid">
+                <div>
+                    <span class="breadcrumbs" style="display: block; margin-bottom: 12px; font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;"><a href="{% url 'index' %}" style="color: inherit; text-decoration: none;">Home</a> / <span style="color: var(--accent-blue);">Products</span></span>
+                    <h1 class="hero-title gradient-text">All-in-One Management Suite</h1>
+                    <p class="hero-subtitle">Tailored platforms for laboratories, dental practices, restaurants, and schools &mdash; built on a single, secure backbone.</p>
+                </div>
+                <div class="hero-visual">
+                    <div class="image-frame">
+                        <img src="{% static 'images/hero_office_pana.png' %}" alt="Product overview" class="hero-artwork-img"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Cards Grid -->
+    <section class="services-section" style="padding:80px 24px;">
+        <div class="services-container">
+            <h2 class="services-title">Our Products</h2>
+            <div class="portfolio-grid">
+                {% if products %}
+                    {% for product in products %}
+                    <div class="portfolio-card">
+                        <div class="portfolio-img-wrapper">
+                            {% if product.image %}
+                            <img src="{{ product.image }}" alt="{{ product.title }}" class="portfolio-img">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80" alt="{{ product.title }}" class="portfolio-img">
+                            {% endif %}
+                        </div>
+                        <div class="portfolio-info">
+                            <h3 class="portfolio-card-title">{{ product.title }}</h3>
+                            <p class="portfolio-card-desc">{{ product.description }}</p>
+                            {% if product.link %}
+                                {% if 'lab' in product.link %}
+                                <a href="#" onclick="showModal('lab', event)" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                                {% elif 'dental' in product.link %}
+                                <a href="#" onclick="showModal('dental', event)" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                                {% elif 'restaurant' in product.link %}
+                                <a href="#" onclick="showModal('restaurant', event)" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                                {% elif 'school' in product.link %}
+                                <a href="#" onclick="showModal('school', event)" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                                {% else %}
+                                <a href="{{ product.link }}" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                                {% endif %}
+                            {% else %}
+                            <a href="{% url 'contact' %}" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Request a Demo</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <!-- Default static products (shown when no products in database) -->
+                <div class="portfolio-card">
+                    <div class="portfolio-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80" alt="Lab Management" class="portfolio-img">
+                    </div>
+                    <div class="portfolio-info">
+                        <h3 class="portfolio-card-title">Lab Management</h3>
+                        <p class="portfolio-card-desc">Streamline sample tracking, invoicing, and compliance with real&lsquo;time dashboards and automated reporting.</p>
+                                                <a href="#" onclick="showModal('lab', event)" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                    </div>
+                </div>
+                <!-- Dental Management -->
+                <div class="portfolio-card">
+                    <div class="portfolio-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=600&q=80" alt="Dental Management" class="portfolio-img">
+                    </div>
+                    <div class="portfolio-info">
+                        <h3 class="portfolio-card-title">Dental Management</h3>
+                        <p class="portfolio-card-desc">Appointment scheduling, patient records, and treatment plans &ldquo; all in one HIPAA&lsquo;ready platform.</p>
+                                                <a href="#" onclick="showModal('dental', event)" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                    </div>
+                </div>
+                <!-- Restaurant Management -->
+                <div class="portfolio-card">
+                    <div class="portfolio-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80" alt="Restaurant Management" class="portfolio-img">
+                    </div>
+                    <div class="portfolio-info">
+                        <h3 class="portfolio-card-title">Restaurant Management</h3>
+                        <p class="portfolio-card-desc">POS integration, inventory control, staff rosters, and loyalty programs to boost efficiency.</p>
+                        <a href="#" onclick="showModal('restaurant', event)" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                    </div>
+                </div>
+                <!-- School Management -->
+                <div class="portfolio-card">
+                    <div class="portfolio-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80" alt="School Management" class="portfolio-img">
+                    </div>
+                    <div class="portfolio-info">
+                        <h3 class="portfolio-card-title">School Management</h3>
+                        <p class="portfolio-card-desc">Attendance, grading, fee collection, and parent portals - all secured for educational institutions.</p>
+                        <a href="#" onclick="showModal('school', event)" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Hidden product detail sections - content is pulled into modal on Learn More click -->
+
+    <section id="lab" class="product-detail-section">
+        <div class="pd-hero">
+            <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80" alt="Lab Management" class="pd-hero-img">
+            <div class="pd-hero-info">
+                <p class="pd-tag-label">&mdash; Lab Management</p>
+                <h2 class="pd-title">Lab Management Platform</h2>
+                <p class="pd-desc">End&lsquo;to&lsquo;end control over sample lifecycle &rdquo; from acquisition to result delivery. Real&lsquo;time dashboards, automated compliance, and seamless invoicing.</p>
+                <div class="pd-tags">
+                    <span class="pd-tag">#Pathology Labs</span>
+                    <span class="pd-tag">#Research Centers</span>
+                    <span class="pd-tag">#Diagnostic Labs</span>
+                    <span class="pd-tag">#Hospitals</span>
+                </div>
+                <div class="pd-actions">
+                    <a href="{% url 'contact' %}" class="pd-btn-primary" onclick="closeModal()">Request a Demo &rarr;</a>
+                    <a href="{% url 'product' %}" class="pd-btn-outline" onclick="closeModal()">View All Products</a>
+                </div>
+            </div>
+        </div>
+        <div class="pd-features">
+            <p class="pd-features-label">&mdash; What's Inside</p>
+            <h3 class="pd-features-title">Features & Modules</h3>
+            <p class="pd-features-sub">Everything included out of the box &mdash; built specifically for your industry.</p>
+            <div class="pd-features-grid">
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Barcode Sample Tracking</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Automated Test Scheduling</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> ISO / GLP Compliance Reports</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Real&lsquo;time Analytics Dashboard</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Invoicing & Billing</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Multi&lsquo;branch Support</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Patient Result Portal</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> SMS / Email Notifications</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Role&#8209;Based Access</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="dental" class="product-detail-section">
+        <div class="pd-hero">
+            <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=600&q=80" alt="Dental Management" class="pd-hero-img">
+            <div class="pd-hero-info">
+                <p class="pd-tag-label">&rdquo; Dental Management</p>
+                <h2 class="pd-title">Dental Management Suite</h2>
+                <p class="pd-desc">Built for dental clinics of any size &rdquo; handles patient records, treatment plans, insurance claims, and appointment scheduling in one HIPAA&lsquo;ready platform.</p>
+                <div class="pd-tags">
+                    <span class="pd-tag">#Dental Clinics</span>
+                    <span class="pd-tag">#Orthodontics</span>
+                    <span class="pd-tag">#Oral Surgery</span>
+                    <span class="pd-tag">#Multi&lsquo;Specialty</span>
+                </div>
+                <div class="pd-actions">
+                    <a href="{% url 'contact' %}" class="pd-btn-primary" onclick="closeModal()">Request a Demo &rarr;</a>
+                    <a href="{% url 'product' %}" class="pd-btn-outline" onclick="closeModal()">View All Products</a>
+                </div>
+            </div>
+        </div>
+        <div class="pd-features">
+            <p class="pd-features-label">&mdash; What's Inside</p>
+            <h3 class="pd-features-title">Features & Modules</h3>
+            <p class="pd-features-sub">Everything included out of the box &mdash; built specifically for your industry.</p>
+            <div class="pd-features-grid">
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Online Appointment Booking</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Electronic Dental Charting</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Insurance Claim Automation</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> X&lsquo;Ray Image Storage</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Patient History & Records</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Treatment Plan Management</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> SMS Appointment Reminders</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Billing & Payments</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Role&#8209;Based Access</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="restaurant" class="product-detail-section">
+        <div class="pd-hero">
+            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80" alt="Restaurant Management" class="pd-hero-img">
+            <div class="pd-hero-info">
+                <p class="pd-tag-label">&rdquo; Restaurant Management</p>
+                <h2 class="pd-title">Restaurant Management System</h2>
+                <p class="pd-desc">Manage orders, billing, tables, kitchen operations, customers, and restaurant performance from a single platform. Designed to streamline daily operations and enhance customer service.</p>
+                <div class="pd-tags">
+                    <span class="pd-tag">#Restaurants</span>
+                    <span class="pd-tag">#Cafes</span>
+                    <span class="pd-tag">#Fast Food Chains</span>
+                    <span class="pd-tag">#Food Courts</span>
+                    <span class="pd-tag">#Bars & Lounges</span>
+                </div>
+                <div class="pd-actions">
+                    <a href="{% url 'contact' %}" class="pd-btn-primary" onclick="closeModal()">Request a Demo &rarr;</a>
+                    <a href="{% url 'product' %}" class="pd-btn-outline" onclick="closeModal()">View All Products</a>
+                </div>
+            </div>
+        </div>
+        <div class="pd-features">
+            <p class="pd-features-label">&mdash; What's Inside</p>
+            <h3 class="pd-features-title">Features & Modules</h3>
+            <p class="pd-features-sub">Everything included out of the box &mdash; built specifically for your industry.</p>
+            <div class="pd-features-grid">
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Restaurant POS</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Order Management</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Table Management</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Menu Management</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Kitchen Management</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Customer Management</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Billing & Payments</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Sales Reports</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Business Analytics</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Role&#8209;Based Access</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="school" class="product-detail-section">
+        <div class="pd-hero">
+            <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80" alt="School Management" class="pd-hero-img">
+            <div class="pd-hero-info">
+                <p class="pd-tag-label">&mdash; School Management</p>
+                <h2 class="pd-title">School Management Platform</h2>
+                <p class="pd-desc">Simplify administration for K&ndash;12 and higher&#8209;education institutions. Streamline attendance, grading, fees, and communication all in one secure, cloud&#8209;based platform.</p>
+                <div class="pd-tags">
+                    <span class="pd-tag">#Schools</span>
+                    <span class="pd-tag">#Colleges</span>
+                    <span class="pd-tag">#Universities</span>
+                    <span class="pd-tag">#Training Centers</span>
+                </div>
+                <div class="pd-actions">
+                    <a href="{% url 'contact' %}" class="pd-btn-primary" onclick="closeModal()">Request a Demo &rarr;</a>
+                    <a href="{% url 'product' %}" class="pd-btn-outline" onclick="closeModal()">View All Products</a>
+                </div>
+            </div>
+        </div>
+        <div class="pd-features">
+            <p class="pd-features-label">&mdash; What's Inside</p>
+            <h3 class="pd-features-title">Features & Modules</h3>
+            <p class="pd-features-sub">Everything included out of the box &mdash; built specifically for your industry.</p>
+            <div class="pd-features-grid">
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Student Information System</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Attendance Automation</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Grading & Report Cards</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Fee Collection & Receipts</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Parent Portal</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Teacher Portal</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Timetable Management</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> SMS / Email Alerts</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Role&#8209;Based Access</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action Section -->
+    <section class="cta-section">
+        <div class="cta-container reveal">
+            <div class="cta-content">
+                <span class="cta-badge">&mdash; Let's Build Together</span>
+                <h2 class="cta-title">Ready to Transform <br>Your Business?</h2>
+                <p class="cta-desc">Partner with NeoVertex Solutions to build custom next-gen software, high-converting digital marketing campaigns, and premium graphics/video content.</p>
+                <div class="cta-actions">
+                    <a href="{% url 'contact' %}" class="btn btn-primary">
+                        Get Started Today
+                        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div class="cta-glow-effect"></div>
+        </div>
+    </section>
+
+    
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="footer" id="contact">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- Footer Column 1: Brand & Contact Info -->
+                <div class="footer-brand">
+                    <a href="#home" class="footer-logo">
+                        <div class="logo-wrapper">
+                            <img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img">
+                        </div>
+                    </a>
+                    <p class="footer-desc">Building Nepal's Digital Future with Innovation, Technology & Excellence.</p>
+
+                    <div class="footer-contact-info">
+                        <p class="contact-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                </path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                            info.neovertexsolution@gmail.com
+                        </p>
+                    <p class="contact-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 9.24v3z">
+                                </path>
+                            </svg>
+                            +977-9762327835, +977 9827442335
+                        </p>
+                        <p class="contact-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            Awa Road, Bhairahawa, Nepal
+                        </p>
+                        </div>
+
+                    <div class="footer-socials">
+                        <a href="https://facebook.com" target="_blank" aria-label="Facebook" class="social-icon-link">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 8H7v3h2v9h4v-9h3.6l.4-3H13V6c0-.5.5-1 1-1h2V2h-3c-2.2 0-4 1.8-4 4v2z" />
+                            </svg>
+                        </a>
+                        <a href="https://instagram.com" target="_blank" aria-label="Instagram" class="social-icon-link">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <a href="https://linkedin.com" target="_blank" aria-label="LinkedIn" class="social-icon-link">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                            </svg>
+                        </a>
+                        <a href="https://tiktok.com" target="_blank" aria-label="TikTok" class="social-icon-link">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12.525.02c1.31 0 2.568.37 3.65 1.01.066.04.12.1.152.174.084.19.043.414-.103.56L14.73 3.26c-.15.15-.38.183-.564.08a5.534 5.534 0 0 1-1.64-.99V16.5a5.5 5.5 0 1 1-11-0a5.5 5.5 0 0 1 9.5-3.89v-12.61c1.378.118 2.68.618 3.766 1.43a.473.473 0 0 0 .633-.03l1.32-1.32c.164-.165.17-.432.015-.604C15.828.608 14.238.082 12.525.02z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                                <!-- Footer Column 2: Company -->
+                <div class="footer-links">
+                    <h4 class="footer-title">COMPANY</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'services' %}">Services</a></li>
+                        <li><a href="{% url 'product' %}">Products</a></li>
+                        <li><a href="{% url 'our-work' %}">Our Work</a></li>
+                    </ul>
+                </div>
+
+                                <!-- Footer Column 3: Services -->
+                <div class="footer-links">
+                    <h4 class="footer-title">SERVICES</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'website-development' %}">Website Development</a></li>
+                        <li><a href="{% url 'digital-marketing' %}">Digital Marketing</a></li>
+                        <li><a href="{% url 'graphics-design' %}">Graphics Designing</a></li>
+                        <li><a href="{% url 'video-editing' %}">Video Editing</a></li>
+                        <li><a href="{% url 'seo-optimization' %}">SEO Optimisation</a></li>
+                    </ul>
+                </div>
+
+                <!-- Footer Column 4: Newsletter / Subscribe -->
+                <div class="footer-subscribe">
+                    <h4 class="footer-title">SUBSCRIBE</h4>
+                    <p class="subscribe-text">Stay updated with our latest news, resources, and tech insights.</p>
+                    <form class="subscribe-form" onsubmit="event.preventDefault(); alert('Subscribed successfully!');">
+                        <input type="email" placeholder="Your Email Address" required class="subscribe-input">
+                        <button type="submit" class="btn btn-primary subscribe-btn">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 NeoVertex Solutions Pvt. Ltd. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+    <script>
+        // Show modal with content from the hidden product-detail-section
+        function showModal(id, event) {
+            if (event) event.preventDefault();
+            const source = document.getElementById(id);
+            const modalBody = document.getElementById('modal-body');
+            if (source && modalBody) {
+                // Copy inner content into modal
+                modalBody.innerHTML = source.innerHTML;
+                document.getElementById('product-modal').style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('product-modal').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // Close modal when clicking outside the modal content box
+        document.getElementById('product-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
+
+
+

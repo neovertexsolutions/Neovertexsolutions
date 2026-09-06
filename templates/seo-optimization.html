@@ -1,0 +1,221 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Search Engine Optimization (SEO) services by NeoVertex Solutions.">
+    <title>Search Engine Optimization | NeoVertex Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2.3">
+    <style>
+        .service-detail-page {
+            padding: 110px 5% 70px;
+            background: var(--bg-primary);
+        }
+        .service-detail-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .detail-panel-header {
+            margin-bottom: 28px;
+        }
+        .detail-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(0, 102, 255, 0.1);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            border: 1px solid rgba(0, 102, 255, 0.2);
+        }
+        .detail-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-family: var(--font-display);
+            line-height: 1.2;
+        }
+        .detail-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .detail-media {
+            width: 100%;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            background: var(--bg-surface);
+        }
+        .detail-image {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+            display: block;
+        }
+        .detail-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .detail-features li {
+            position: relative;
+            padding-left: 26px;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .detail-features li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Responsive Breakpoints for Mobile & Tablet */
+        @media (max-width: 900px) {
+            .service-detail-page {
+                padding: 85px 16px 40px !important;
+            }
+            .service-detail-inner {
+                padding: 24px 18px !important;
+                border-radius: 16px !important;
+            }
+            .detail-title {
+                font-size: 1.85rem !important;
+                line-height: 1.25 !important;
+                margin-bottom: 12px !important;
+            }
+            .detail-content {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 24px !important;
+            }
+            .detail-media {
+                width: 100% !important;
+                max-width: 100% !important;
+                border-radius: 14px !important;
+            }
+            .detail-image {
+                width: 100% !important;
+                height: 230px !important;
+                max-height: 250px !important;
+                object-fit: cover !important;
+                border-radius: 14px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'index' %}" class="nav-logo">
+                <div class="logo-wrapper">
+                    <img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img">
+                </div>
+                <span class="logo-text">NeoVertex <span class="logo-accent">Solutions</span></span>
+            </a>
+            <nav class="nav-menu">
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'about' %}" class="nav-link">About</a>
+                <a href="{% url 'services' %}" class="nav-link active">Services</a>
+                <a href="{% url 'product' %}" class="nav-link">Products</a>
+                <a href="{% url 'our-work' %}" class="nav-link">Our Work</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-nav">Get in Touch</a>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div class="mobile-drawer" id="mobile-drawer">
+        <nav class="mobile-nav-links">
+            <a href="{% url 'index' %}" class="mobile-link">Home</a>
+            <a href="{% url 'about' %}" class="mobile-link">About</a>
+            <a href="{% url 'services' %}" class="mobile-link active">Services</a>
+            <a href="{% url 'product' %}" class="mobile-link">Products</a>
+            <a href="{% url 'our-work' %}" class="mobile-link">Our Work</a>
+            <a href="{% url 'contact' %}" class="btn btn-primary mobile-cta">Get in Touch</a>
+        </nav>
+    </div>
+
+    <!-- Service Detail Section -->
+    <section class="service-detail-page">
+        <div class="service-detail-inner">
+            <div class="detail-panel-header">
+                <div style="margin-bottom: 12px;">
+                    <a href="{% url 'services' %}" style="color: var(--primary); font-size: 0.9rem; font-weight: 600; text-decoration: none;">&larr; Back to All Services</a>
+                </div>
+                <div>
+                    <span class="detail-badge">Service Details</span>
+                    <h1 class="detail-title">Search Engine Optimization</h1>
+                </div>
+            </div>
+            
+            <div class="detail-content">
+                <div class="detail-media">
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80" alt="Search Engine Optimization" class="detail-image">
+                </div>
+                <div>
+                    <div class="detail-section" style="margin-bottom: 30px;">
+                        <h3 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 15px; font-family: var(--font-display);">What we offer</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1.05rem;">Increase your organic visibility and drive high-intent traffic to your website. We implement proven SEO strategies including keyword research, on-page optimization, and link building.</p>
+                    </div>
+                    <div class="detail-section">
+                        <h3 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 15px; font-family: var(--font-display);">Key Features & Deliverables</h3>
+                        <ul class="detail-features">
+                            <li>Comprehensive technical SEO audits & site speed fixes</li>
+                            <li>Strategic high-intent keyword research and mapping</li>
+                            <li>Authoritative link building and PR outreach</li>
+                            <li>On-page content optimization for target keywords</li>
+                            <li>Monthly ranking, traffic, and revenue growth reports</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action Section -->
+    <section class="cta-section">
+        <div class="cta-container reveal">
+            <div class="cta-content">
+                <span class="cta-badge">— Let's Build Together</span>
+                <h2 class="cta-title">Ready to Transform <br>Your Business?</h2>
+                <p class="cta-desc">Partner with NeoVertex Solutions to build custom next-gen software, high-converting digital marketing campaigns, and premium graphics/video content.</p>
+                <div class="cta-actions">
+                    <a href="{% url 'contact' %}" class="btn btn-primary">
+                        Get Started Today
+                        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div class="cta-glow-effect"></div>
+        </div>
+    </section>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
