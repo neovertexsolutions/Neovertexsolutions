@@ -1,6 +1,7 @@
-﻿{% extends "admin/base.html" %}
+{% extends "admin/base.html" %}
 {% load static %}
 
 {% block extrastyle %}
-    <link rel="stylesheet" href="{% static 'css/admin-custom.css' %}">
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 {% endblock %}
