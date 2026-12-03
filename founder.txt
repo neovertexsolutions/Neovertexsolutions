@@ -1,0 +1,23 @@
+    <!-- Founder Section -->
+    <section class="founder-section" style="padding: 60px 0; background: var(--bg-alt, #f8f9fa);">
+        <div class="about-container">
+            <div class="team-header" style="text-align: center; margin-bottom: 40px;">
+                <span class="team-label">— LEADERSHIP</span>
+                <h3 class="team-section-title">About the Founder</h3>
+            </div>
+            <div class="founder-content" style="max-width: 800px; margin: 0 auto; color: var(--text-secondary); line-height: 1.8;">
+                <h3 style="color: var(--text-primary); margin-bottom: 20px; font-size: 1.5rem;">Binod Sharma — Founder, NeoVertex Solutions</h3>
+                <p style="margin-bottom: 15px;">Binod Sharma is the Founder of <strong>NeoVertex Solutions</strong>, a Nepal-based technology company focused on building practical digital solutions for businesses and organizations.</p>
+                <p style="margin-bottom: 15px;">With a strong interest in software development, web technologies, AI, and digital innovation, Binod believes technology should be <strong>simple, useful, affordable, and accessible to everyone</strong>.</p>
+                <p style="margin-bottom: 15px;">At NeoVertex Solutions, his vision is to help businesses move from traditional processes to modern digital systems. The company focuses on areas such as <strong>web development, software solutions, business management systems, AI-powered solutions, and digital transformation</strong>.</p>
+                <p style="margin-bottom: 40px;">As a founder, Binod is focused not only on technology but also on understanding real business problems and turning ideas into products that create measurable value.</p>
+                
+                <h3 style="color: var(--text-primary); margin-bottom: 20px; font-size: 1.5rem;">His Vision</h3>
+                <blockquote style="border-left: 4px solid var(--primary, #007bff); padding-left: 20px; margin-bottom: 30px; font-style: italic; font-size: 1.2rem; color: var(--text-primary);">
+                    <strong>“Build technology in Nepal that solves real problems and creates opportunities for the future.”</strong>
+                </blockquote>
+                <p style="margin-bottom: 15px;">Binod’s long-term vision is to grow NeoVertex Solutions into a trusted technology company from Nepal, serving local businesses while creating solutions that can reach global markets.</p>
+                <p style="margin-bottom: 15px;"><strong>Building. Innovating. Growing — from Nepal to the world.</strong></p>
+            </div>
+        </div>
+    </section>

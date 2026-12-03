@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560">
+  <defs>
+    <linearGradient id="labBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6f9ff"/>
+      <stop offset="55%" stop-color="#ebf3ff"/>
+      <stop offset="100%" stop-color="#ddeaff"/>
+    </linearGradient>
+    <linearGradient id="labBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0099ff"/>
+      <stop offset="55%" stop-color="#005cfa"/>
+      <stop offset="100%" stop-color="#0036a3"/>
+    </linearGradient>
+    <linearGradient id="labNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2463"/>
+      <stop offset="100%" stop-color="#00113d"/>
+    </linearGradient>
+    <filter id="labShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#002b80" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="560" fill="url(#labBg)"/>
+
+  <!-- Subtle background grid -->
+  <g stroke="#c6dcff" stroke-width="1" opacity="0.45">
+    <line x1="0" y1="140" x2="800" y2="140"/>
+    <line x1="0" y1="280" x2="800" y2="280"/>
+    <line x1="0" y1="420" x2="800" y2="420"/>
+    <line x1="200" y1="0" x2="200" y2="560"/>
+    <line x1="400" y1="0" x2="400" y2="560"/>
+    <line x1="600" y1="0" x2="600" y2="560"/>
+  </g>
+
+  <!-- Central Lab Dashboard Window -->
+  <g filter="url(#labShadow)">
+    <rect x="180" y="92" width="440" height="340" rx="22" fill="#ffffff" stroke="#cfe0ff" stroke-width="3"/>
+    <!-- Header -->
+    <path d="M180,114 a22,22 0 0,1 22,-22 h396 a22,22 0 0,1 22,22 v34 h-440 z" fill="url(#labNavy)"/>
+    <circle cx="210" cy="120" r="6" fill="#38b6ff"/>
+    <circle cx="230" cy="120" r="6" fill="#70cbff"/>
+    <rect x="256" y="112" width="135" height="16" rx="8" fill="rgba(255,255,255,0.22)"/>
+    <rect x="515" y="109" width="84" height="22" rx="11" fill="url(#labBlue)"/>
+
+    <!-- Sample Metrics Row -->
+    <rect x="206" y="168" width="122" height="72" rx="12" fill="#f0f6ff" stroke="#d2e3ff" stroke-width="1.5"/>
+    <circle cx="234" cy="196" r="14" fill="url(#labBlue)"/>
+    <polyline points="228,196 233,201 241,191" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="256" y="188" width="56" height="9" rx="4.5" fill="#00113d" opacity="0.8"/>
+    <rect x="256" y="203" width="40" height="7" rx="3.5" fill="#005cfa"/>
+    <rect x="220" y="220" width="94" height="8" rx="4" fill="#cfe0ff"/>
+
+    <rect x="339" y="168" width="122" height="72" rx="12" fill="#f0f6ff" stroke="#d2e3ff" stroke-width="1.5"/>
+    <circle cx="367" cy="196" r="14" fill="#0099ff"/>
+    <path d="M362,190 v12 M372,190 v12 M362,196 h10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="389" y="188" width="56" height="9" rx="4.5" fill="#00113d" opacity="0.8"/>
+    <rect x="389" y="203" width="40" height="7" rx="3.5" fill="#005cfa"/>
+    <rect x="353" y="220" width="94" height="8" rx="4" fill="#cfe0ff"/>
+
+    <rect x="472" y="168" width="122" height="72" rx="12" fill="#f0f6ff" stroke="#d2e3ff" stroke-width="1.5"/>
+    <circle cx="500" cy="196" r="14" fill="url(#labNavy)"/>
+    <rect x="494" y="191" width="12" height="10" rx="2" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <rect x="522" y="188" width="56" height="9" rx="4.5" fill="#00113d" opacity="0.8"/>
+    <rect x="522" y="203" width="40" height="7" rx="3.5" fill="#005cfa"/>
+    <rect x="486" y="220" width="94" height="8" rx="4" fill="#cfe0ff"/>
+
+    <!-- Test Queue & Barcode Rows -->
+    <rect x="206" y="258" width="388" height="148" rx="14" fill="#f8fbff" stroke="#dce9ff" stroke-width="1.5"/>
+    <!-- Row 1 -->
+    <rect x="224" y="276" width="110" height="10" rx="5" fill="#00113d" opacity="0.82"/>
+    <rect x="352" y="276" width="84" height="10" rx="5" fill="#8fb6ff"/>
+    <rect x="514" y="271" width="64" height="20" rx="10" fill="#e6f7f0"/>
+    <text x="546" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10" fill="#059669">READY</text>
+    <line x1="224" y1="304" x2="578" y2="304" stroke="#e4eeff" stroke-width="1.5"/>
+
+    <!-- Row 2 -->
+    <rect x="224" y="318" width="130" height="10" rx="5" fill="#00113d" opacity="0.82"/>
+    <rect x="372" y="318" width="76" height="10" rx="5" fill="#8fb6ff"/>
+    <rect x="514" y="313" width="64" height="20" rx="10" fill="#e8f1ff"/>
+    <text x="546" y="327" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10" fill="#005cfa">TESTING</text>
+    <line x1="224" y1="346" x2="578" y2="346" stroke="#e4eeff" stroke-width="1.5"/>
+
+    <!-- Row 3 -->
+    <rect x="224" y="362" width="96" height="10" rx="5" fill="#00113d" opacity="0.82"/>
+    <rect x="338" y="362" width="102" height="10" rx="5" fill="#8fb6ff"/>
+    <rect x="514" y="357" width="64" height="20" rx="10" fill="#e6f7f0"/>
+    <text x="546" y="371" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10" fill="#059669">SENT</text>
+  </g>
+
+  <!-- Floating Flask / Sample Card (Left) -->
+  <g filter="url(#labShadow)">
+    <rect x="62" y="200" width="136" height="140" rx="18" fill="url(#labBlue)"/>
+    <path d="M118,228 h24 M124,228 v24 l-18,32 a8,8 0 0,0 7,12 h34 a8,8 0 0,0 7,-12 l-18,-32 v-24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M113,276 h34 l9,14 h-52 z" fill="#ffffff" opacity="0.35"/>
+    <rect x="92" y="312" width="76" height="8" rx="4" fill="#ffffff" opacity="0.85"/>
+  </g>
+
+  <!-- Floating Barcode / Report Badge (Right) -->
+  <g filter="url(#labShadow)">
+    <rect x="602" y="165" width="138" height="132" rx="16" fill="#ffffff" stroke="#cfe0ff" stroke-width="2"/>
+    <!-- Barcode lines -->
+    <g fill="#00113d">
+      <rect x="628" y="192" width="5" height="36"/>
+      <rect x="637" y="192" width="2" height="36"/>
+      <rect x="643" y="192" width="7" height="36"/>
+      <rect x="654" y="192" width="3" height="36"/>
+      <rect x="661" y="192" width="6" height="36"/>
+      <rect x="671" y="192" width="2" height="36"/>
+      <rect x="677" y="192" width="8" height="36"/>
+      <rect x="689" y="192" width="4" height="36"/>
+      <rect x="697" y="192" width="6" height="36"/>
+      <rect x="707" y="192" width="3" height="36"/>
+    </g>
+    <rect x="628" y="242" width="86" height="10" rx="5" fill="#005cfa"/>
+    <rect x="640" y="262" width="62" height="8" rx="4" fill="#bfd7ff"/>
+  </g>
+</svg>

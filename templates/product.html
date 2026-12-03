@@ -1,0 +1,850 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our Products &mdash; NeoVertex Solutions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3.3" />
+    <style>
+        /* Hide detail sections - content is pulled into modal */
+        .product-detail-section { display: none; }
+
+        .product-page-hero {
+            padding: 126px 2rem 4.25rem;
+            min-height: auto;
+            max-width: 100%;
+            background: linear-gradient(180deg, #f3f7ff 0%, #ffffff 100%);
+            border-bottom: 1px solid rgba(0, 92, 250, 0.08);
+        }
+        .product-hero-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 3.5rem;
+            align-items: center;
+        }
+        .product-hero-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+            font-weight: 800;
+            line-height: 1.13;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            margin-bottom: 1.15rem;
+        }
+        .product-hero-desc {
+            font-size: 1.06rem;
+            line-height: 1.75;
+            color: var(--text-secondary);
+            max-width: 560px;
+            margin-bottom: 1.85rem;
+        }
+        .product-hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.95rem;
+            margin-bottom: 2rem;
+        }
+        .product-hero-actions .btn {
+            padding: 0.85rem 1.65rem;
+            border-radius: 12px;
+            font-size: 0.96rem;
+        }
+        .product-hero-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.75rem;
+            padding-top: 1.4rem;
+            border-top: 1px solid rgba(0, 17, 61, 0.08);
+        }
+        .ph-metric {
+            display: flex;
+            flex-direction: column;
+        }
+        .ph-metric strong {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+        .ph-metric span {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .product-suite-panel {
+            background: linear-gradient(150deg, #00113d 0%, #002b88 58%, #005cfa 100%);
+            border-radius: 26px;
+            padding: 1.65rem;
+            box-shadow: 0 24px 60px rgba(0, 26, 90, 0.16);
+            position: relative;
+            overflow: hidden;
+        }
+        .product-suite-panel::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -60px;
+            width: 240px;
+            height: 240px;
+            background: radial-gradient(circle, rgba(0, 180, 255, 0.28) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .suite-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.15rem;
+            position: relative;
+            z-index: 1;
+        }
+        .suite-panel-label {
+            color: #e2edff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .suite-panel-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .suite-panel-status i {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #38e59d;
+            display: inline-block;
+        }
+        .suite-modules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+        .suite-module-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.15rem;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+        }
+        .suite-module-card:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.38);
+        }
+        .suite-module-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+        .suite-module-title {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .suite-module-sub {
+            font-size: 0.8rem;
+            color: rgba(230, 240, 255, 0.82);
+        }
+        @media (max-width: 960px) {
+            .product-hero-inner {
+                grid-template-columns: 1fr;
+                gap: 2.25rem;
+            }
+        }
+        @media (max-width: 768px) {
+            .product-page-hero {
+                padding: 102px 1.25rem 2.75rem;
+            }
+            .product-hero-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .suite-modules-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ======= MODAL OVERLAY ======= */
+        .modal {
+            position: fixed;
+            z-index: 2000;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 40px 16px;
+        }
+        .modal-content {
+            background: #fff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+            overflow: hidden;
+            animation: modalFadeIn 0.35s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0,0,0,0.07);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: background 0.3s;
+        }
+        .modal-close-btn:hover { background: var(--primary); color: #fff; }
+
+        /* ======= PRODUCT HERO INSIDE MODAL ======= */
+        .pd-hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 320px;
+        }
+        .pd-hero-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .pd-hero-info {
+            padding: 3rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.2rem;
+        }
+        .pd-tag-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .pd-title {
+            font-family: var(--font-heading);
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+        .pd-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+        .pd-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .pd-tag {
+            background: rgba(0,74,221,0.08);
+            color: var(--primary);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .pd-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .pd-btn-primary {
+            background: var(--primary);
+            color: #fff;
+            padding: 0.7rem 1.6rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: opacity 0.3s;
+        }
+        .pd-btn-primary:hover { opacity: 0.85; }
+        .pd-btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 0.65rem 1.5rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .pd-btn-outline:hover { background: var(--primary); color: #fff; }
+
+        /* ======= FEATURES GRID ======= */
+        .pd-features {
+            padding: 2.5rem;
+            background: #faf9f7;
+            border-top: 1px solid rgba(0,0,0,0.07);
+        }
+        .pd-features-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .pd-features-title {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        .pd-features-sub {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.8rem;
+        }
+        .pd-features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .pd-feature-item {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.07);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+        }
+        .pd-feature-icon {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            background: rgba(0,74,221,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .pd-feature-icon svg {
+            width: 11px;
+            height: 11px;
+            stroke: var(--primary);
+        }
+
+        @media (max-width: 700px) {
+            .pd-hero { grid-template-columns: 1fr; }
+            .pd-hero-img { max-height: 220px; }
+            .pd-hero-info { padding: 1.8rem 1.5rem; }
+            .pd-features { padding: 1.8rem 1.5rem; }
+            .pd-features-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+            .pd-feature-item { padding: 0.85rem 0.9rem; font-size: 0.82rem; gap: 0.5rem; }
+            .pd-title { font-size: 1.5rem; }
+            .pd-actions { flex-direction: column; }
+            .pd-actions a { text-align: center; }
+        }
+        @media (max-width: 420px) {
+            .pd-features-grid { grid-template-columns: 1fr; }
+            .pd-feature-item { padding: 0.85rem 1rem; font-size: 0.88rem; }
+            .modal { padding: 0; align-items: flex-end; }
+            .modal-content { border-radius: 20px 20px 0 0; max-height: 92vh; overflow-y: auto; }
+        }
+    </style>
+    <meta name="description" content="Discover NeoVertex Solutions flagship products: Kelra POS for modern point of sale & store management, and LabSewa for smart diagnostic laboratory management.">
+</head>
+<body>
+    <!-- Navigation (reuse same navbar) -->
+    <header class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'index' %}" class="nav-logo">
+                <div class="logo-wrapper"><img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img"/></div>
+                <span class="logo-text">NeoVertex <span class="logo-accent">Solutions</span></span>
+            </a>
+            <nav class="nav-menu">
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'about' %}" class="nav-link">About</a>
+                <a href="{% url 'services' %}" class="nav-link">Services</a>
+                <a href="{% url 'product' %}" class="nav-link active">Products</a>
+                <a href="{% url 'our-work' %}" class="nav-link">Our Work</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-nav">Get in Touch</a>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+        <nav class="mobile-nav-links">
+            <a href="{% url 'index' %}" class="mobile-link">Home</a>
+            <a href="{% url 'about' %}" class="mobile-link">About</a>
+            <a href="{% url 'services' %}" class="mobile-link">Services</a>
+            <a href="{% url 'product' %}" class="mobile-link active">Products</a>
+            <a href="{% url 'our-work' %}" class="mobile-link">Our Work</a>
+            <a href="{% url 'contact' %}" class="btn btn-primary mobile-cta">Get in Touch</a>
+        </nav>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="product-page-hero">
+        <div class="product-hero-inner">
+            <div class="reveal active">
+                <span class="breadcrumbs"><a href="{% url 'index' %}">Home</a> / Products</span>
+                <h1 class="product-hero-title">
+                    Purpose-Built Software to <span class="gradient-text">Run Your Operations</span>
+                </h1>
+                <p class="product-hero-desc">
+                    Two flagship platforms engineered by NeoVertex Solutions — <strong>Kelra POS</strong> for modern point of sale &amp; store management, and <strong>LabSewa</strong> for smart diagnostic and clinical laboratory workflows.
+                </p>
+                <div class="product-hero-actions">
+                    <a href="#products-grid" class="btn btn-primary">
+                        Explore Our Products
+                        <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <polyline points="19 12 12 19 5 12"></polyline>
+                        </svg>
+                    </a>
+                    <a href="{% url 'contact' %}" class="btn btn-outline">
+                        Book a Live Demo
+                    </a>
+                </div>
+                <div class="product-hero-metrics">
+                    <div class="ph-metric">
+                        <strong>2 Flagship Products</strong>
+                        <span>Kelra POS &amp; LabSewa</span>
+                    </div>
+                    <div class="ph-metric">
+                        <strong>99.9% Uptime</strong>
+                        <span>Cloud-Ready Architecture</span>
+                    </div>
+                    <div class="ph-metric">
+                        <strong>24/7 Support</strong>
+                        <span>Dedicated Onboarding</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-suite-panel reveal active">
+                <div class="suite-panel-head">
+                    <span class="suite-panel-label">NeoVertex Software Suite</span>
+                    <span class="suite-panel-status"><i></i> Cloud Ready</span>
+                </div>
+                <div class="suite-modules-grid">
+                    <a href="#kerla-pos" onclick="showModal('kerla-pos', event)" class="suite-module-card">
+                        <span class="suite-module-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                        </span>
+                        <span class="suite-module-title">Kelra POS</span>
+                        <span class="suite-module-sub">Sales, inventory &amp; store POS</span>
+                    </a>
+                    <a href="#labsewa" onclick="showModal('labsewa', event)" class="suite-module-card">
+                        <span class="suite-module-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 3h6"></path>
+                                <path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"></path>
+                            </svg>
+                        </span>
+                        <span class="suite-module-title">LabSewa</span>
+                        <span class="suite-module-sub">Patients, samples &amp; lab billing</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Cards Grid -->
+    <section class="services-section" id="products-grid" style="padding:56px 24px 80px;">
+        <div class="services-container">
+            <h2 class="services-title">Our Products</h2>
+            <div class="portfolio-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 440px)); justify-content: center;">
+                {% if products %}
+                    {% for product in products %}
+                    <div class="portfolio-card">
+                        <div class="portfolio-img-wrapper">
+                            {% if product.image %}
+                            <img src="{{ product.image }}" alt="{{ product.title }}" class="portfolio-img" style="object-position: top center;">
+                            {% else %}
+                            <img src="{% static 'images/kelra-pos.jpg' %}" alt="{{ product.title }}" class="portfolio-img" style="object-position: top center;">
+                            {% endif %}
+                        </div>
+                        <div class="portfolio-info">
+                            <h3 class="portfolio-card-title">{{ product.title }}</h3>
+                            <p class="portfolio-card-desc">{{ product.description }}</p>
+                            {% if product.link %}
+                                {% if 'kerla' in product.link or 'kelra' in product.link or 'kerla' in product.title|lower or 'kelra' in product.title|lower %}
+                                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                                    <a href="#kerla-pos" onclick="showModal('kerla-pos', event)" class="btn btn-primary" style="padding: 0.6rem 1.4rem; font-size: 0.9rem;">Learn More</a>
+                                    <a href="https://neopos.neovertexsolutions.com/" target="_blank" rel="noopener" class="btn btn-outline" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">Visit Live Site &rarr;</a>
+                                </div>
+                                {% elif 'labsewa' in product.link or 'eswa' in product.link or 'lab' in product.link or 'labsewa' in product.title|lower or 'eswa' in product.title|lower %}
+                                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                                    <a href="#labsewa" onclick="showModal('labsewa', event)" class="btn btn-primary" style="padding: 0.6rem 1.4rem; font-size: 0.9rem;">Learn More</a>
+                                    <a href="https://labsewamain.neovertexsolutions.com/" target="_blank" rel="noopener" class="btn btn-outline" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">Visit Live Site &rarr;</a>
+                                </div>
+                                {% else %}
+                                <a href="{{ product.link }}" target="_blank" rel="noopener" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Learn More</a>
+                                {% endif %}
+                            {% else %}
+                            <a href="{% url 'contact' %}" class="btn btn-primary" style="align-self: flex-start; padding: 0.6rem 1.5rem; font-size: 0.9rem;">Request a Demo</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <!-- Default static products (shown when no products in database) -->
+                <div class="portfolio-card">
+                    <div class="portfolio-img-wrapper">
+                        <img src="{% static 'images/kelra-pos.jpg' %}" alt="Kelra POS" class="portfolio-img" style="object-position: top center;">
+                    </div>
+                    <div class="portfolio-info">
+                        <h3 class="portfolio-card-title">Kelra POS</h3>
+                        <p class="portfolio-card-desc">Modern Point of Sale &amp; Store Management System &mdash; manage sales, products, inventory, and customers seamlessly on any touchscreen, PC, or tablet.</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <a href="#kerla-pos" onclick="showModal('kerla-pos', event)" class="btn btn-primary" style="padding: 0.6rem 1.4rem; font-size: 0.9rem;">Learn More</a>
+                            <a href="https://neopos.neovertexsolutions.com/" target="_blank" rel="noopener" class="btn btn-outline" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">Visit Live Site &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-card">
+                    <div class="portfolio-img-wrapper">
+                        <img src="{% static 'images/labsewa.jpg' %}" alt="LabSewa — Lab Management" class="portfolio-img" style="object-position: top center;">
+                    </div>
+                    <div class="portfolio-info">
+                        <h3 class="portfolio-card-title">LabSewa &mdash; Lab Management</h3>
+                        <p class="portfolio-card-desc">Every patient, every sample, managed in one place. Run your diagnostic lab's entire workflow from patient registration and sample collection to testing and billing.</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <a href="#labsewa" onclick="showModal('labsewa', event)" class="btn btn-primary" style="padding: 0.6rem 1.4rem; font-size: 0.9rem;">Learn More</a>
+                            <a href="https://labsewamain.neovertexsolutions.com/" target="_blank" rel="noopener" class="btn btn-outline" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">Visit Live Site &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Hidden product detail sections - content is pulled into modal on Learn More click -->
+
+    <section id="kerla-pos" class="product-detail-section">
+        <div class="pd-hero">
+            <img src="{% static 'images/kelra-pos.jpg' %}" alt="Kelra POS" class="pd-hero-img" style="object-position: top center;">
+            <div class="pd-hero-info">
+                <p class="pd-tag-label">&mdash; Modern Point of Sale &amp; Store Management</p>
+                <h2 class="pd-title">Kelra POS</h2>
+                <p class="pd-desc">Manage your sales, products, inventory, and customers from one easy-to-use system. Engineered specifically for convenience marts, bakeries, cafes, and modern retail shops &mdash; works on any touchscreen, PC, and tablet.</p>
+                <div class="pd-tags">
+                    <span class="pd-tag">#Convenience Marts</span>
+                    <span class="pd-tag">#Bakeries &amp; Cafes</span>
+                    <span class="pd-tag">#Retail Shops</span>
+                    <span class="pd-tag">#Cloud POS</span>
+                </div>
+                <div class="pd-actions">
+                    <a href="https://neopos.neovertexsolutions.com/" target="_blank" rel="noopener" class="pd-btn-primary">Visit Kelra POS &rarr;</a>
+                    <a href="{% url 'contact' %}" class="pd-btn-outline" onclick="closeModal()">Book a Demo</a>
+                </div>
+            </div>
+        </div>
+        <div class="pd-features">
+            <p class="pd-features-label">&mdash; What's Inside</p>
+            <h3 class="pd-features-title">Features &amp; Modules</h3>
+            <p class="pd-features-sub">Everything included out of the box &mdash; built for speed, accuracy, and growth.</p>
+            <div class="pd-features-grid">
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Touch &amp; Barcode Fast Billing</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Real-Time Inventory Tracking</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> VAT / Tax Compliant Invoices</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> QR, Cash &amp; Card Split Payments</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Purchase Orders &amp; Suppliers</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Low-Stock Alerts &amp; Expiry</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Customer Loyalty &amp; Discounts</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Profit, Loss &amp; Sales Reports</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Role&#8209;Based Staff Access</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="labsewa" class="product-detail-section">
+        <div class="pd-hero">
+            <img src="{% static 'images/labsewa.jpg' %}" alt="LabSewa — Lab Management" class="pd-hero-img" style="object-position: top center;">
+            <div class="pd-hero-info">
+                <p class="pd-tag-label">&mdash; Diagnostic Lab Software</p>
+                <h2 class="pd-title">LabSewa &mdash; Lab Management</h2>
+                <p class="pd-desc">Every patient, every sample, managed in one place. LabSewa runs your diagnostic lab's entire workflow &mdash; from patient registration to sample collection, testing, and billing. One dashboard, complete control.</p>
+                <div class="pd-tags">
+                    <span class="pd-tag">#Diagnostic Labs</span>
+                    <span class="pd-tag">#Pathology Labs</span>
+                    <span class="pd-tag">#Clinics &amp; Hospitals</span>
+                    <span class="pd-tag">#Sample Tracking</span>
+                </div>
+                <div class="pd-actions">
+                    <a href="https://labsewamain.neovertexsolutions.com/" target="_blank" rel="noopener" class="pd-btn-primary">Visit LabSewa &rarr;</a>
+                    <a href="{% url 'contact' %}" class="pd-btn-outline" onclick="closeModal()">Watch a Demo</a>
+                </div>
+            </div>
+        </div>
+        <div class="pd-features">
+            <p class="pd-features-label">&mdash; What's Inside</p>
+            <h3 class="pd-features-title">Features &amp; Modules</h3>
+            <p class="pd-features-sub">Everything included out of the box &mdash; built specifically for diagnostic laboratories.</p>
+            <div class="pd-features-grid">
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Patient Management &amp; Visits</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Sample Registration &amp; Tracking</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Test Management &amp; Results</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Automated Digital Reports</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Billing &amp; Payments</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Lab Inventory Management</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Appointments &amp; Scheduling</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Live Analytics &amp; Breakdowns</div>
+                <div class="pd-feature-item"><span class="pd-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Staff &amp; Role&#8209;Based Access</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action Section -->
+    <section class="cta-section">
+        <div class="cta-container reveal">
+            <div class="cta-content">
+                <span class="cta-badge">&mdash; Let's Build Together</span>
+                <h2 class="cta-title">Ready to Transform <br>Your Business?</h2>
+                <p class="cta-desc">Partner with NeoVertex Solutions to build custom next-gen software, high-converting digital marketing campaigns, and premium graphics/video content.</p>
+                <div class="cta-actions">
+                    <a href="{% url 'contact' %}" class="btn btn-primary">
+                        Get Started Today
+                        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div class="cta-glow-effect"></div>
+        </div>
+    </section>
+
+    
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <button class="modal-close-btn" onclick="closeModal()" aria-label="Close modal">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="footer" id="contact">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- Footer Column 1: Brand & Contact Info -->
+                <div class="footer-brand">
+                    <a href="{% url 'index' %}" class="footer-logo">
+                        <div class="logo-wrapper">
+                            <img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img">
+                        </div>
+                    </a>
+                    <p class="footer-desc">Building Nepal's Digital Future with Innovation, Technology & Excellence.</p>
+
+                    <div class="footer-contact-info">
+                        <p class="contact-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                </path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                            info.neovertexsolution@gmail.com
+                        </p>
+                    <p class="contact-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 9.24v3z">
+                                </path>
+                            </svg>
+                            +977-9762327835, +977 9827442335
+                        </p>
+                        <p class="contact-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            Awa Road, Bhairahawa, Nepal
+                        </p>
+                        </div>
+
+                    <div class="footer-socials">
+                        <a href="https://facebook.com" target="_blank" aria-label="Facebook" class="social-icon-link">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 8H7v3h2v9h4v-9h3.6l.4-3H13V6c0-.5.5-1 1-1h2V2h-3c-2.2 0-4 1.8-4 4v2z" />
+                            </svg>
+                        </a>
+                        <a href="https://instagram.com" target="_blank" aria-label="Instagram" class="social-icon-link">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <a href="https://linkedin.com" target="_blank" aria-label="LinkedIn" class="social-icon-link">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                            </svg>
+                        </a>
+                        <a href="https://tiktok.com" target="_blank" aria-label="TikTok" class="social-icon-link">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12.525.02c1.31 0 2.568.37 3.65 1.01.066.04.12.1.152.174.084.19.043.414-.103.56L14.73 3.26c-.15.15-.38.183-.564.08a5.534 5.534 0 0 1-1.64-.99V16.5a5.5 5.5 0 1 1-11-0a5.5 5.5 0 0 1 9.5-3.89v-12.61c1.378.118 2.68.618 3.766 1.43a.473.473 0 0 0 .633-.03l1.32-1.32c.164-.165.17-.432.015-.604C15.828.608 14.238.082 12.525.02z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                                <!-- Footer Column 2: Company -->
+                <div class="footer-links">
+                    <h4 class="footer-title">COMPANY</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'services' %}">Services</a></li>
+                        <li><a href="{% url 'product' %}">Products</a></li>
+                        <li><a href="{% url 'our-work' %}">Our Work</a></li>
+                    </ul>
+                </div>
+
+                                <!-- Footer Column 3: Services -->
+                <div class="footer-links">
+                    <h4 class="footer-title">SERVICES</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'website-development' %}">Website Development</a></li>
+                        <li><a href="{% url 'digital-marketing' %}">Digital Marketing</a></li>
+                        <li><a href="{% url 'graphics-design' %}">Graphics Designing</a></li>
+                        <li><a href="{% url 'video-editing' %}">Video Editing</a></li>
+                        <li><a href="{% url 'seo-optimization' %}">SEO Optimisation</a></li>
+                    </ul>
+                </div>
+
+                <!-- Footer Column 4: Newsletter / Subscribe -->
+                <div class="footer-subscribe">
+                    <h4 class="footer-title">SUBSCRIBE</h4>
+                    <p class="subscribe-text">Stay updated with our latest news, resources, and tech insights.</p>
+                    <form class="subscribe-form" onsubmit="event.preventDefault(); alert('Subscribed successfully!');">
+                        <input type="email" placeholder="Your Email Address" required class="subscribe-input">
+                        <button type="submit" class="btn btn-primary subscribe-btn">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 NeoVertex Solutions Pvt. Ltd. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/9779762327835" target="_blank" class="whatsapp-float" id="whatsapp-float" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+        </svg>
+    </a>
+
+    <script src="{% static 'js/script.js' %}"></script>
+    <script>
+        // Show modal with content from the hidden product-detail-section
+        function showModal(id, event) {
+            if (event) event.preventDefault();
+            const source = document.getElementById(id);
+            const modalBody = document.getElementById('modal-body');
+            if (source && modalBody) {
+                modalBody.innerHTML = source.innerHTML;
+                document.getElementById('product-modal').style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('product-modal').style.display = 'none';
+            document.body.style.overflow = '';
+            if (window.location.hash) {
+                history.replaceState(null, '', window.location.pathname);
+            }
+        }
+
+        // Open modal automatically if URL contains #lab, #dental, #restaurant, or #school
+        document.addEventListener('DOMContentLoaded', function() {
+            const hash = window.location.hash.replace('#', '');
+            if (hash && document.getElementById(hash) && document.getElementById(hash).classList.contains('product-detail-section')) {
+                showModal(hash);
+            }
+        });
+
+        // Close modal when clicking outside the modal content box
+        document.getElementById('product-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
+
+
+

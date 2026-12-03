@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Case Studies - NeoVertex Solutions real-world software, AI, and digital growth projects.">
+    <title>Case Studies | NeoVertex Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3.0">
+</head>
+<body>
+    <header class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'index' %}" class="nav-logo">
+                <div class="logo-wrapper"><img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img"></div>
+                <span class="logo-text">NeoVertex <span class="logo-accent">Solutions</span></span>
+            </a>
+            <nav class="nav-menu">
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'about' %}" class="nav-link">About</a>
+                <a href="{% url 'services' %}" class="nav-link">Services</a>
+                <a href="{% url 'product' %}" class="nav-link">Products</a>
+                <a href="{% url 'our-work' %}" class="nav-link">Our Work</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-nav">Get in Touch</a>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div class="mobile-drawer" id="mobile-drawer">
+        <nav class="mobile-nav-links">
+            <a href="{% url 'index' %}" class="mobile-link">Home</a>
+            <a href="{% url 'about' %}" class="mobile-link">About</a>
+            <a href="{% url 'services' %}" class="mobile-link">Services</a>
+            <a href="{% url 'product' %}" class="mobile-link">Products</a>
+            <a href="{% url 'our-work' %}" class="mobile-link">Our Work</a>
+            <a href="{% url 'contact' %}" class="btn btn-primary mobile-cta">Get in Touch</a>
+        </nav>
+    </div>
+
+    <section class="about-hero">
+        <div class="about-hero-container">
+            <span class="breadcrumbs"><a href="{% url 'index' %}">Home</a> / Case Studies</span>
+            <h1 class="about-hero-title">Case Studies</h1>
+            <p class="about-hero-subtitle">Deep dives into how NeoVertex Solutions builds scalable software and measurable growth for clients.</p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="portfolio-grid">
+            {% if case_studies %}
+                {% for cs in case_studies %}
+                <div class="portfolio-card reveal">
+                    <div class="portfolio-img-wrapper">
+                        {% if cs.image %}
+                        <img src="{{ cs.image }}" alt="{{ cs.title }}" class="portfolio-img">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80" alt="{{ cs.title }}" class="portfolio-img">
+                        {% endif %}
+                    </div>
+                    <div class="portfolio-info">
+                        <span class="portfolio-tag">CASE STUDY</span>
+                        <h3 class="portfolio-card-title">{{ cs.title }}</h3>
+                        <p class="portfolio-card-desc">{{ cs.description }}</p>
+                        {% if cs.link %}
+                        <a href="{{ cs.link }}" target="_blank" rel="noopener" class="btn btn-primary" style="align-self:flex-start;padding:0.6rem 1.5rem;font-size:0.9rem;">Read More</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; background: #f8fafc; border-radius: 20px; border: 1px solid rgba(0,17,61,0.06);">
+                <h3 style="font-size: 1.5rem; margin-bottom: 0.75rem;">Explore Our Live Projects</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Detailed case studies are on the way. Meanwhile, browse our delivered client work and software platforms.</p>
+                <a href="{% url 'our-work' %}" class="btn btn-primary">View Our Work</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <footer class="footer" id="contact">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="{% url 'index' %}" class="footer-logo">
+                        <div class="logo-wrapper"><img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img"></div>
+                    </a>
+                    <p class="footer-desc">Building Nepal's Digital Future with Innovation, Technology &amp; Excellence.</p>
+                    <div class="footer-contact-info">
+                        <p class="contact-item">info.neovertexsolution@gmail.com</p>
+                        <p class="contact-item">+977-9762327835, +977 9827442335</p>
+                        <p class="contact-item">Awa Road, Bhairahawa, Nepal</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4 class="footer-title">COMPANY</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'services' %}">Services</a></li>
+                        <li><a href="{% url 'product' %}">Products</a></li>
+                        <li><a href="{% url 'our-work' %}">Our Work</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4 class="footer-title">SERVICES</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'website-development' %}">Website Development</a></li>
+                        <li><a href="{% url 'digital-marketing' %}">Digital Marketing</a></li>
+                        <li><a href="{% url 'graphics-design' %}">Graphics Designing</a></li>
+                        <li><a href="{% url 'video-editing' %}">Video Editing</a></li>
+                        <li><a href="{% url 'seo-optimization' %}">SEO Optimisation</a></li>
+                    </ul>
+                </div>
+                <div class="footer-subscribe">
+                    <h4 class="footer-title">SUBSCRIBE</h4>
+                    <p class="subscribe-text">Stay updated with our latest news, resources, and tech insights.</p>
+                    <form class="subscribe-form" onsubmit="event.preventDefault(); alert('Subscribed successfully!');">
+                        <input type="email" placeholder="Your Email Address" required class="subscribe-input">
+                        <button type="submit" class="btn btn-primary subscribe-btn">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 NeoVertex Solutions Pvt. Ltd. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

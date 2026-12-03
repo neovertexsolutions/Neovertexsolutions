@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Careers at NeoVertex Solutions - Join our engineering and creative team in Nepal.">
+    <title>Careers | NeoVertex Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3.0">
+</head>
+<body>
+    <header class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'index' %}" class="nav-logo">
+                <div class="logo-wrapper"><img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img"></div>
+                <span class="logo-text">NeoVertex <span class="logo-accent">Solutions</span></span>
+            </a>
+            <nav class="nav-menu">
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'about' %}" class="nav-link">About</a>
+                <a href="{% url 'services' %}" class="nav-link">Services</a>
+                <a href="{% url 'product' %}" class="nav-link">Products</a>
+                <a href="{% url 'our-work' %}" class="nav-link">Our Work</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-nav">Get in Touch</a>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div class="mobile-drawer" id="mobile-drawer">
+        <nav class="mobile-nav-links">
+            <a href="{% url 'index' %}" class="mobile-link">Home</a>
+            <a href="{% url 'about' %}" class="mobile-link">About</a>
+            <a href="{% url 'services' %}" class="mobile-link">Services</a>
+            <a href="{% url 'product' %}" class="mobile-link">Products</a>
+            <a href="{% url 'our-work' %}" class="mobile-link">Our Work</a>
+            <a href="{% url 'contact' %}" class="btn btn-primary mobile-cta">Get in Touch</a>
+        </nav>
+    </div>
+
+    <section class="about-hero">
+        <div class="about-hero-container">
+            <span class="breadcrumbs"><a href="{% url 'index' %}">Home</a> / Careers</span>
+            <h1 class="about-hero-title">Build With Us</h1>
+            <p class="about-hero-subtitle">We are always looking for passionate engineers, designers, and digital strategists ready to shape Nepal's tech future.</p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div style="text-align: center; padding: 3.5rem 1.5rem; background: #f8fafc; border-radius: 24px; border: 1px solid rgba(0,17,61,0.06);">
+            <h2 style="font-size: 1.85rem; margin-bottom: 0.75rem;">Open to Talented Builders</h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 1.75rem;">Send your portfolio or resume to <strong>info.neovertexsolution@gmail.com</strong> or reach out through our contact page.</p>
+            <a href="{% url 'contact' %}" class="btn btn-primary">Contact Our Team</a>
+        </div>
+    </section>
+
+    <footer class="footer" id="contact">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="{% url 'index' %}" class="footer-logo">
+                        <div class="logo-wrapper"><img src="{% static 'images/logo.png' %}" alt="NeoVertex Solutions Logo" class="logo-img"></div>
+                    </a>
+                    <p class="footer-desc">Building Nepal's Digital Future with Innovation, Technology &amp; Excellence.</p>
+                    <div class="footer-contact-info">
+                        <p class="contact-item">info.neovertexsolution@gmail.com</p>
+                        <p class="contact-item">+977-9762327835, +977 9827442335</p>
+                        <p class="contact-item">Awa Road, Bhairahawa, Nepal</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4 class="footer-title">COMPANY</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'services' %}">Services</a></li>
+                        <li><a href="{% url 'product' %}">Products</a></li>
+                        <li><a href="{% url 'our-work' %}">Our Work</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4 class="footer-title">SERVICES</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'website-development' %}">Website Development</a></li>
+                        <li><a href="{% url 'digital-marketing' %}">Digital Marketing</a></li>
+                        <li><a href="{% url 'graphics-design' %}">Graphics Designing</a></li>
+                        <li><a href="{% url 'video-editing' %}">Video Editing</a></li>
+                        <li><a href="{% url 'seo-optimization' %}">SEO Optimisation</a></li>
+                    </ul>
+                </div>
+                <div class="footer-subscribe">
+                    <h4 class="footer-title">SUBSCRIBE</h4>
+                    <p class="subscribe-text">Stay updated with our latest news, resources, and tech insights.</p>
+                    <form class="subscribe-form" onsubmit="event.preventDefault(); alert('Subscribed successfully!');">
+                        <input type="email" placeholder="Your Email Address" required class="subscribe-input">
+                        <button type="submit" class="btn btn-primary subscribe-btn">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 NeoVertex Solutions Pvt. Ltd. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
